@@ -109,21 +109,21 @@ h1{position:relative;z-index:1;margin:10px 0 6px;font-size:clamp(30px,6vw,52px);
   border:1px dashed #cfd9d1;
   width:100%;
 }
- .car-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0,1fr));
-    gap: 10px;
-    margin-top: 14px;
-}
- .car-group{background:#f2f4ef;border:1px solid #dfe6df;border-radius:14px;padding:12px;min-width:0}
- .car-title{font-size:14px;font-weight:900;color:var(--accent);margin-bottom:9px}
- .car-person{font-size:13px;line-height:1.8;overflow-wrap:anywhere}
- .car-person strong{color:var(--accent-dark)}
+/* 車輛名單：直式四列 */
+.car-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px;padding:14px;background:#edf1eb;border-radius:12px}
+.car-group{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:start;gap:10px;min-width:0}
+.car-title{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:800;color:var(--accent);margin:0;white-space:nowrap;line-height:1.8}
+.car-person{font-size:13px;line-height:1.8;color:var(--ink);min-width:0}
+.car-name{display:inline-block;white-space:nowrap}
+.car-name:not(:last-child)::after{content:"、"}
  .footer-note{margin-top:20px;padding:15px 16px;background:rgba(255,253,248,.78);border:1px solid #e3e8e3;border-radius:16px;color:#6b756f;font-size:12px;line-height:1.7}
 .topbar{display:flex;justify-content:flex-end;margin:10px 0}
 .print-btn{border:0;background:transparent;color:#6a766e;font-size:12px;cursor:pointer}
 @media(max-width:680px){ /*手機調整*/
-   .car-list{grid-template-columns:1fr}
+   .car-list{grid-template-columns:minmax(0,1fr);padding:12px 10px;gap:8px}
+   .car-group{grid-template-columns:52px minmax(0,1fr);gap:6px}
+   .car-title{font-size:13px}
+   .car-person{font-size:12px}
    .dress-code{margin:0 2px 18px;padding:14px 15px;border-radius:18px;} /*dress-code*/
   .dress-code-color{font-size:16px;} /*dress-code*/
   .page{padding:12px 10px 32px}
@@ -377,7 +377,7 @@ h1{position:relative;z-index:1;margin:10px 0 6px;font-size:clamp(30px,6vw,52px);
 .car-title {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
 }
 
 .car-icon {
@@ -396,6 +396,7 @@ h1{position:relative;z-index:1;margin:10px 0 6px;font-size:clamp(30px,6vw,52px);
 /* 第四台車－乾燥玫瑰 */
 .car-group:nth-child(4) .car-icon {color: #B77D86;}
   
+@media(max-width:680px){.car-icon{width:16px;height:16px}}
 </style>
 </head>
 <body>
@@ -449,7 +450,7 @@ const tripData = /* DATA_START */
      {"type": "spot", "time": "--:--",
          "place": "各車上車地點", "round": "出發",
          "address": "各車自行決定上車地點", 
-         "cars": [{"name": "第一台車", "passengers": ["瑄瑄", "阿曼", "Q寶", "宜婷"]}, {"name": "第二台車", "passengers": ["博崴", "雅如"]},{"name": "第三台車", "passengers": ["么", "珊珊", "王帥", "小佑"]}, {"name": "第四台車", "passengers": ["泓錡"]}],
+         "cars": [{"name": "1 車", "passengers": ["瑄瑄", "阿曼", "Q寶", "宜婷"]}, {"name": "2 車", "passengers": ["博崴", "雅如"]},{"name": "3 車", "passengers": ["么", "珊珊", "王帥", "小佑"]}, {"name": "4 車", "passengers": ["泓錡"]}],
          "intro": ""
      }, 
      {"type": "travel", "drive": "1H"
@@ -656,7 +657,7 @@ ${(Array.isArray(it.images) ? it.images : (it.image ? [it.image] : [])).length ?
                    </svg>
                    ${esc(car.name)}
                  </div>
-                   <div class="car-person"><strong>乘客：</strong>${(Array.isArray(car.passengers) ? car.passengers : [car.passengers]).filter(Boolean).map(esc).join("、")}</div>
+                   <div class="car-person">${(Array.isArray(car.passengers) ? car.passengers : [car.passengers]).filter(Boolean).map(name => `<span class="car-name">${esc(name)}</span>`).join("")}</div>
                  </div>`).join("")}</div>` : ""}
                <div class="actions">
                 ${it.maps ? `<a class="btn primary" href="${esc(it.maps)}" target="_blank" rel="noopener">🗺 開啟 Google Maps</a>` : ""}
