@@ -374,7 +374,21 @@ h1{position:relative;z-index:1;margin:10px 0 6px;font-size:clamp(30px,6vw,52px);
     font-size: 9px;
   }
 }
+.car-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
 
+/* 第一台車－森林綠 */
+.car-group:nth-child(1) .car-icon {color: #3F5944;}
+/* 第二台車－霧霾藍 */
+.car-group:nth-child(2) .car-icon {color: #829EAD;}
+/* 第三台車－奶茶棕 */
+.car-group:nth-child(3) .car-icon {color: #B18B68;}
+/* 第四台車－乾燥玫瑰 */
+.car-group:nth-child(4) .car-icon {color: #B77D86;}
+  
 </style>
 </head>
 <body>
@@ -621,7 +635,20 @@ ${(Array.isArray(it.images) ? it.images : (it.image ? [it.image] : [])).length ?
 ` : ""}
                ${it.cars ? `<div class="car-list">${it.cars.map(car => `
                  <div class="car-group">
-                   <div class="car-title">🚗 ${esc(car.name)}</div>
+                   <div class="car-title">
+                      <svg class="car-icon" viewBox="0 0 24 24"
+                           fill="none" stroke="currentColor"
+                           stroke-width="1.8"
+                           stroke-linecap="round"
+                           stroke-linejoin="round">
+                      <path d="m5 17-2 0v-5l2-2 2-5h10l2 5 2 2v5h-2"/>
+                      <path d="M5 10h14M7 17h10"/>
+                      <circle cx="6" cy="17" r="2"/>
+                      <circle cx="18" cy="17" r="2"/>
+                      <path d="M7 13h2m6 0h2"/>
+                   </svg>
+                   ${esc(car.name)}
+                 </div>
                    <div class="car-person"><strong>乘客：</strong>${(Array.isArray(car.passengers) ? car.passengers : [car.passengers]).filter(Boolean).map(esc).join("、")}</div>
                  </div>`).join("")}</div>` : ""}
                <div class="actions">
