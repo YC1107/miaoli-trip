@@ -397,6 +397,15 @@ h1{position:relative;z-index:1;margin:10px 0 6px;font-size:clamp(30px,6vw,52px);
 .car-group:nth-child(4) .car-icon {color: #B77D86;}
   
 @media(max-width:680px){.car-icon{width:16px;height:16px}}
+
+/* Open-Meteo weather */
+.weather-section{margin:0 4px 16px;padding:16px 18px;background:var(--paper);border:1px solid #e3e8e3;border-radius:20px;min-width:0}
+.weather-heading{font-size:12px;letter-spacing:.12em;font-weight:900;color:var(--accent-dark);margin-bottom:10px}
+.weather-region{padding:10px 0;color:var(--accent);min-width:0}.weather-region+.weather-region{border-top:1px solid var(--line)}
+.weather-main{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}.weather-main strong{font-size:22px}.weather-symbol{font-size:24px}.weather-detail,.weather-note{font-size:12px;color:var(--muted);line-height:1.7}.weather-note{margin-top:8px}.weather-region details{margin-top:8px}.weather-region summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--accent)}
+.weather-hours{display:flex;gap:7px;overflow-x:auto;padding:9px 0;scroll-snap-type:x proximity;max-width:100%;overscroll-behavior-x:contain}.weather-hour{flex:0 0 78px;background:#edf1eb;border-radius:10px;padding:9px 4px;text-align:center;scroll-snap-align:start;font-size:12px;line-height:1.7;color:var(--muted)}.weather-hour strong{display:block;color:var(--accent);font-size:17px}.weather-hour .weather-symbol{display:block}.spot-weather{margin-top:10px;padding:9px 11px;background:#edf1eb;border-radius:10px;color:var(--accent);font-size:13px;line-height:1.6}.spot-weather .weather-symbol{font-size:19px}.card{min-width:0}
+@media(max-width:680px){.weather-section{margin:0 2px 16px;padding:13px}.weather-main strong{font-size:20px}.spot-weather{padding:8px;font-size:12px}}
+@media print{.weather-hours{flex-wrap:wrap;overflow:visible}.weather-region details:not([open]) .weather-hours{display:none}}
 </style>
 </head>
 <body>
@@ -557,6 +566,18 @@ function itemIcon(place) {
   return "📍";
 }
 
+
+function weatherSpotPlaceholder(it, idx){
+  const region = weatherRegion(it.address);
+  if (!region) return "";
+  const match = /^(\d{2}):\d{2}$/.exec(it.time || "");
+  const hour = match ? match[1] : "";
+  return `<div class="spot-weather" data-w-region="${region}" data-w-day="${idx}" data-w-hour="${hour}">載入天氣預報中…</div>`;
+}
+function weatherRegion(address){
+  return ["大湖","公館","三義"].find(r => (address || "").includes("苗栗縣"+r+"鄉"));
+}
+
 const tabs = document.getElementById("tabs");
 const panels = document.getElementById("panels");
 
@@ -616,6 +637,7 @@ tripData.forEach((day, idx) => {
                 </div>
               </div>
               ${it.address ? `<div class="address">📍 ${esc(it.address)}</div>` : ""}
+               ${weatherSpotPlaceholder(it, idx)}
 ${(Array.isArray(it.images) ? it.images : (it.image ? [it.image] : [])).length ? `
     <div class="spot-image">
         ${it.image_text ? `
@@ -730,6 +752,48 @@ document.addEventListener("keydown", function(e) {
 
   updateCountdown();
   setInterval(updateCountdown, 1000);
+})();
+</script>
+<script>
+(() => {
+ const regions={大湖:[24.42,120.87],公館:[24.50,120.83],三義:[24.41,120.77]};
+ const dates=["2026-12-19","2026-12-20"];
+ const dayRegions=[["大湖","公館"],["公館","三義"]];
+ const fields=["temperature_2m","apparent_temperature","precipitation_probability","weather_code","is_day"];
+ const cache={}; let busy=false;
+ const valid=v=>typeof v==="number"&&Number.isFinite(v);
+ const fmt=(v,suffix="°C")=>valid(v)?Math.round(v)+suffix:"—";
+ function condition(c,day=1){
+  if(!valid(c))return ["—","無資料"];
+  if(c===0)return [day===0?"🌙":"☀️","晴朗"];
+  if(c===1||c===2)return [day===0?"☁️":"🌤️","晴時多雲"];
+  if(c===3)return ["☁️","陰天"];
+  if(c===45||c===48)return ["🌫️","霧"];
+  if(c>=51&&c<=57)return ["🌦️","毛毛雨"];
+  if(c>=61&&c<=67)return ["🌧️","雨"];
+  if(c>=71&&c<=77||c===85||c===86)return ["🌨️","雪"];
+  if(c>=80&&c<=82)return ["🌧️","陣雨"];
+  if(c>=95)return ["⛈️","雷雨"];
+  return ["☁️","其他天氣"];
+ }
+ function rows(data,date){const h=data?.hourly;return (h?.time||[]).flatMap((t,i)=>t.startsWith(date+"T")?[{time:t.slice(11,16),temp:h.temperature_2m?.[i],feel:h.apparent_temperature?.[i],rain:h.precipitation_probability?.[i],code:h.weather_code?.[i],day:h.is_day?.[i]}]:[]);}
+ function range(rs,key){const a=rs.map(r=>r[key]).filter(valid);return a.length?`${Math.round(Math.min(...a))}–${Math.round(Math.max(...a))}°C`:"—";}
+ function maxRain(rs){const a=rs.map(r=>r.rain).filter(valid);return a.length?fmt(Math.max(...a),"%"):"—";}
+ function summary(rs){const daytime=rs.filter(r=>r.day===1&&valid(r.code));const a=daytime.length?daytime:rs.filter(r=>valid(r.code));const counts={};a.forEach(r=>counts[r.code]=(counts[r.code]||0)+1);const code=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];return condition(code===undefined?null:Number(code));}
+ function render(){
+ document.querySelectorAll('[data-weather-day]').forEach(el=>{
+ const d=Number(el.dataset.weatherDay), content=el.querySelector('.weather-content');
+ const opened=new Set([...content.querySelectorAll('details[open]')].map(x=>x.dataset.region));
+ content.innerHTML=dayRegions[d].map(region=>{
+ const rs=rows(cache[region]?.data,dates[d]);if(!rs.length)return `<div class="weather-region"><strong>${region}</strong><div class="weather-detail">暫無天氣資訊</div></div>`;
+ const [icon,label]=summary(rs);
+ return `<div class="weather-region"><div class="weather-main"><b>苗栗・${region}</b><span class="weather-symbol">${icon}</span><strong>${range(rs,'temp')}</strong><span>${label}</span></div><div class="weather-detail">體感 ${range(rs,'feel')}　最高降雨機率 ${maxRain(rs)}</div><details data-region="${region}" ${opened.has(region)?'open':''}><summary>每小時預報（左右滑動）</summary><div class="weather-hours">${rs.map(r=>{const [i,l]=condition(r.code,r.day);return `<div class="weather-hour"><span>${r.time}</span><span class="weather-symbol" title="${l}">${i}</span><strong>${fmt(r.temp)}</strong><span>體感 ${fmt(r.feel)}</span><br><span>降雨 ${fmt(r.rain,'%')}</span></div>`}).join('')}</div></details><div class="weather-note">${cache[region].stale?'更新失敗，保留上次預報｜':''}取得時間 ${cache[region].stamp}</div></div>`;
+ }).join('')+'<div class="weather-note">資料來源：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>｜鄉鎮代表座標，台灣時間</div>';
+ });
+ document.querySelectorAll('[data-w-region]').forEach(el=>{const {wRegion,wDay,wHour}=el.dataset;const rs=rows(cache[wRegion]?.data,dates[Number(wDay)]);const r=rs.find(x=>x.time===wHour+':00');if(!rs.length){el.textContent='暫無天氣資訊';return;}if(!wHour){const [i,l]=summary(rs);el.innerHTML=`${i} ${wRegion}・全天 ${range(rs,'temp')}<div class="weather-detail">體感 ${range(rs,'feel')}　最高降雨 ${maxRain(rs)}（未定出發時間）</div>`;return;}if(!r){el.textContent='暫無該時段預報';return;}const [i,l]=condition(r.code,r.day);el.innerHTML=`<span class="weather-symbol">${i}</span> <b>${fmt(r.temp)}</b> ${l}<div class="weather-detail">體感 ${fmt(r.feel)}　降雨 ${fmt(r.rain,'%')}<br>${wRegion}・${r.time} 預報${cache[wRegion].stale?'（上次資料）':''}</div>`;});
+ }
+ async function refresh(){if(busy)return;busy=true;try{await Promise.all(Object.entries(regions).map(async ([name,[lat,lon]])=>{try{const q=new URLSearchParams({latitude:lat,longitude:lon,hourly:fields.join(','),timezone:'Asia/Taipei',start_date:dates[0],end_date:dates[1]});const res=await fetch('https://api.open-meteo.com/v1/forecast?'+q,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json();if(!data.hourly?.time?.length)throw Error('no data');cache[name]={data,stamp:new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}),stale:false};}catch(e){if(cache[name])cache[name].stale=true;}}));render();}finally{busy=false;}}
+ refresh();setInterval(refresh,30*60*1000);
 })();
 </script>
 </body>
