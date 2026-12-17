@@ -452,7 +452,7 @@ h1{position:relative;z-index:1;margin:10px 0 6px;font-size:clamp(30px,6vw,52px);
 <div id="wx-strip" class="wx-strip" tabindex="0" aria-label="橫向滑動查看天氣預報">天氣預報載入中…</div>
 <div id="wx-note" class="wx-note">Open-Meteo</div>
 </section>
-  <div class="topbar"><button class="print-btn" onclick="window.print()">列印／另存 PDF</button></div>
+
 
   <div class="day-tabs" id="tabs"></div>
   <main id="panels"></main>
@@ -483,6 +483,7 @@ const tripData = /* DATA_START */
      },
      {"type": "spot", "time": "10:00", 
          "place": "我家草莓園", "stay": "1H",
+         "fee": "目前收費 $600/人",
          "address": "苗栗縣大湖鄉富興村7鄰1-1號",
          "maps": "https://maps.app.goo.gl/DuuyDVfZRZVxrXJh6",
          "intro": "https://www.threads.com/share/LlBnWTTui/", 
@@ -583,7 +584,7 @@ function itemIcon(place) {
   return "📍";
 }
 
-const parkingGuides = {"我家草莓園": "園區有停車空間\n但路好像有點小條，開車請注意小心\n\n𖤐備案：停七里香再走過去4分鐘\n但要跟餐廳協商一下 他們10:00就開門了\n不確定他們願不願意讓我們這樣停", "七里香甕仔雞-大湖店": "餐廳附有停車場", "公館中義村落羽松秘境": "周邊農路很小條\n很難會車\n雖然評論說有空地可以停\n但感覺也不要四台全進去\n到時候可以分配一下 先停附近路邊白線\n一台進去看看狀況再決定其他車要不要停進去\n沒位置的話我們多走幾步路吧", "六沐森民宿": "園區特別宣導3:00之後才能入園\n如果我們提早到的話 就是在門外等一下", "卓也小屋渡假園區": "園區有專屬停車場 導航只有遊覽車停車場\n一般小客好像要再上去 到時候依那邊的停車指示停 應該沒問題～", "勝興老街": "妹妹找了很多下 覺得好像這個比較好\n但因為也沒有實際去過\n所以到時候大家可以多看幾眼 要停之前先確定收費\n有很多私人 收費不明確的 再請大家注意一下"};
+const parkingGuides = {"我家草莓園": "園區有停車空間\n但路好像有點小條，開車請注意小心\n\n𖤐備案：停七里香再走過去4分鐘\n但要跟餐廳協商一下 他們10:00就開門了\n不確定他們願不願意讓我們這樣停", "七里香甕仔雞-大湖店": "餐廳附有停車場", "公館中義村落羽松秘境": "周邊農路很小條\n很難會車\n雖然評論說有空地可以停\n但感覺也不要四台全進去\n到時候可以分配一下 先停附近路邊白線\n一台進去看看狀況再決定其他車要不要停進去\n沒位置的話我們多走幾步路吧", "六沐森民宿": "園區特別宣導15:00之後才能入園\n如果我們提早到的話 就是在門外等一下", "卓也小屋渡假園區": "園區有專屬停車場 導航只有遊覽車停車場\n一般小客好像要再上去 到時候依那邊的停車指示停 應該沒問題～", "勝興老街": "妹妹找了很多下 覺得好像這個比較好\n但因為也沒有實際去過\n所以到時候大家可以多看幾眼 要停之前先確定收費\n有很多私人 收費不明確的 再請大家注意一下"};
 const tabs = document.getElementById("tabs");
 const panels = document.getElementById("panels");
 
@@ -643,6 +644,7 @@ tripData.forEach((day, idx) => {
                 </div>
               </div>
               ${it.address ? `<div class="address">📍 ${esc(it.address)}</div>` : ""}
+              ${it.fee ? `<div class="address" style="margin-top:4px">💰 ${esc(it.fee)}</div>` : ""}
 ${(Array.isArray(it.images) ? it.images : (it.image ? [it.image] : [])).length ? `
     <div class="spot-image">
         ${it.image_text ? `
