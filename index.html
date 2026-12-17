@@ -407,6 +407,17 @@ h1{position:relative;z-index:1;margin:10px 0 6px;font-size:clamp(30px,6vw,52px);
 .wx-cell{flex:0 0 62px;display:grid;grid-template-rows:17px 20px 30px 18px 25px;justify-items:center;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 .wx-r0{font-size:11px;color:var(--muted)}.wx-r1{font-size:13px;font-weight:700}.wx-r2{font-size:22px;line-height:1}.wx-r3{font-size:12px;color:#46788e}.wx-r4{font-size:19px;font-weight:800}.wx-note{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.3}
 @media(max-width:680px){.wx-panel{padding:8px 9px 6px}.wx-cell{flex-basis:58px}}
+
+/* 停車指南 */
+.parking-guide{margin-top:12px;background:#edf1eb;border-radius:12px;padding:0 12px;color:var(--accent);font-size:13px;min-width:0}
+.parking-guide summary{cursor:pointer;font-weight:800;padding:10px 0;list-style:none;display:flex;align-items:center;gap:7px}
+.parking-guide summary::-webkit-details-marker{display:none}
+.parking-guide summary::after{content:"⌄";margin-left:auto;font-size:16px;line-height:1}
+.parking-guide[open] summary::after{transform:rotate(180deg)}
+.parking-copy{white-space:pre-line;overflow-wrap:anywhere;line-height:1.8;color:var(--ink);padding:0 0 8px}
+.parking-sign{font-size:12px;color:var(--muted);text-align:right;padding:0 0 10px}
+.parking-guide .btn{margin:0 0 10px}
+@media(max-width:680px){.parking-guide{padding:0 10px}.parking-copy{font-size:13px}}
 </style>
 </head>
 <body>
@@ -572,6 +583,7 @@ function itemIcon(place) {
   return "📍";
 }
 
+const parkingGuides = {"我家草莓園": "園區有停車空間\n但路好像有點小條，開車請注意小心\n\n𖤐備案：停七里香再走過去4分鐘\n但要跟餐廳協商一下 他們10:00就開門了\n不確定他們願不願意讓我們這樣停", "七里香甕仔雞-大湖店": "餐廳附有停車場", "公館中義村落羽松秘境": "周邊農路很小條\n很難會車\n雖然評論說有空地可以停\n但感覺也不要四台全進去\n到時候可以分配一下 先停附近路邊白線\n一台進去看看狀況再決定其他車要不要停進去\n沒位置的話我們多走幾步路吧", "六沐森民宿": "園區特別宣導3:00之後才能入園\n如果我們提早到的話 就是在門外等一下", "卓也小屋渡假園區": "園區有專屬停車場 導航只有遊覽車停車場\n一般小客好像要再上去 到時候依那邊的停車指示停 應該沒問題～", "勝興老街": "妹妹找了很多下 覺得好像這個比較好\n但因為也沒有實際去過\n所以到時候大家可以多看幾眼 要停之前先確定收費\n有很多私人 收費不明確的 再請大家注意一下"};
 const tabs = document.getElementById("tabs");
 const panels = document.getElementById("panels");
 
@@ -679,6 +691,7 @@ ${(Array.isArray(it.images) ? it.images : (it.image ? [it.image] : [])).length ?
                 ${it.intro ? `<a class="btn" href="${esc(it.intro)}" target="_blank" rel="noopener">🔎 景點介紹</a>` : ""}
                 ${it.activity_url ? `<a class="btn" href="${esc(it.activity_url)}" target="_blank" rel="noopener">🎟 體驗項目價目表</a>` : ""}
               </div>
+               ${Object.prototype.hasOwnProperty.call(parkingGuides,it.place) && !(idx === 1 && it.place === "六沐森民宿") ? `<details class="parking-guide"><summary>🅿 停車指南</summary><div class="parking-copy">${esc(parkingGuides[it.place])}</div>${it.place === "勝興老街" ? `<a class="btn" href="https://maps.app.goo.gl/bB2gTq4zoFuyhSE48?g_st=ic" target="_blank" rel="noopener noreferrer">🗺 查看推薦停車場</a>` : ""}<div class="parking-sign">by.可愛的妹妹</div></details>` : ""}
             </div>
           </article>`;
       }).join("")}
