@@ -603,6 +603,7 @@ tripData.forEach((day, idx) => {
     <p>${day.items.filter(x => x.type === "spot").length} 個主要停留點</p>
   </div>
 
+  <section class="weather-section" data-weather-day="${idx}"><div class="weather-heading">WEATHER｜每日天氣預報</div><div class="weather-content">載入天氣預報中…</div></section>
   <div class="dress-code">
     <div class="dress-code-title">DRESS CODE</div>
     <div class="dress-code-content">
@@ -792,7 +793,7 @@ document.addEventListener("keydown", function(e) {
  });
  document.querySelectorAll('[data-w-region]').forEach(el=>{const {wRegion,wDay,wHour}=el.dataset;const rs=rows(cache[wRegion]?.data,dates[Number(wDay)]);const r=rs.find(x=>x.time===wHour+':00');if(!rs.length){el.textContent='暫無天氣資訊';return;}if(!wHour){const [i,l]=summary(rs);el.innerHTML=`${i} ${wRegion}・全天 ${range(rs,'temp')}<div class="weather-detail">體感 ${range(rs,'feel')}　最高降雨 ${maxRain(rs)}（未定出發時間）</div>`;return;}if(!r){el.textContent='暫無該時段預報';return;}const [i,l]=condition(r.code,r.day);el.innerHTML=`<span class="weather-symbol">${i}</span> <b>${fmt(r.temp)}</b> ${l}<div class="weather-detail">體感 ${fmt(r.feel)}　降雨 ${fmt(r.rain,'%')}<br>${wRegion}・${r.time} 預報${cache[wRegion].stale?'（上次資料）':''}</div>`;});
  }
- async function refresh(){if(busy)return;busy=true;try{await Promise.all(Object.entries(regions).map(async ([name,[lat,lon]])=>{try{const q=new URLSearchParams({latitude:lat,longitude:lon,hourly:fields.join(','),timezone:'Asia/Taipei',start_date:dates[0],end_date:dates[1]});const res=await fetch('https://api.open-meteo.com/v1/forecast?'+q,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json();if(!data.hourly?.time?.length)throw Error('no data');cache[name]={data,stamp:new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}),stale:false};}catch(e){if(cache[name])cache[name].stale=true;}}));render();}finally{busy=false;}}
+ async function refresh(){if(busy)return;busy=true;try{await Promise.all(Object.entries(regions).map(async ([name,[lat,lon]])=>{try{const q=new URLSearchParams({latitude:lat,longitude:lon,hourly:fields.join(','),timezone:'Asia/Taipei',start_date:dates[0],end_date:dates[1]});const res=await fetch('https://api.open-meteo.com/v1/forecast?'+q,{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json();if(!data.hourly?.time?.length)throw Error('no data');cache[name]={data,stamp:new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}),stale:false};}catch(e){if(cache[name])cache[name].stale=true;}}));render();}finally{busy=false;}}
  refresh();setInterval(refresh,30*60*1000);
 })();
 </script>
